@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Web Text Manager",
+  "version": "1.0.0",
+  "description": "Save and organize text snippets from web pages with intelligent context detection",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "storage",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["content/content-script.js"]
+  }],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Web Text Manager"
+  },
+  "web_accessible_resources": [{
+    "resources": ["dashboard/dashboard.html"],
+    "matches": ["<all_urls>"]
+  }]
+}

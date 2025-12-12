@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Text Manager - Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f8f9fa;
+      color: #202124;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .header {
+      background: white;
+      border-bottom: 1px solid #dadce0;
+      padding: 16px 0;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #4285f4;
+      color: white;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .logo h1 {
+      font-size: 20px;
+      font-weight: 500;
+      color: #3c4043;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .search-input {
+      width: 300px;
+      padding: 8px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #4285f4;
+      box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1557b0;
+    }
+
+    .btn-secondary {
+      background: #f1f3f4;
+      color: #3c4043;
+      border: 1px solid #dadce0;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e8f0fe;
+    }
+
+    .main {
+      padding: 24px 0;
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-group label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #5f6368;
+      white-space: nowrap;
+    }
+
+    .filter-select {
+      padding: 6px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 14px;
+      background: white;
+      min-width: 120px;
+    }
+
+    .stats {
+      margin-left: auto;
+      font-size: 14px;
+      color: #5f6368;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px;
+      color: #5f6368;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #e8eaed;
+      border-top: 2px solid #1a73e8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 12px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .texts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .text-item {
+      background: white;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: all 0.2s;
+    }
+
+    .text-item:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .text-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .text-meta {
+      flex: 1;
+    }
+
+    .text-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1a73e8;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .text-title:hover {
+      text-decoration: underline;
+    }
+
+    .text-url {
+      font-size: 13px;
+      color: #5f6368;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .text-context {
+      display: inline-block;
+      padding: 4px 8px;
+      background: #e8f0fe;
+      color: #1a73e8;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .text-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-link {
+      background: #f1f3f4;
+      color: #3c4043;
+    }
+
+    .btn-link:hover {
+      background: #e8f0fe;
+    }
+
+    .btn-delete {
+      background: #fce8e6;
+      color: #d93025;
+    }
+
+    .btn-delete:hover {
+      background: #fdd7d4;
+    }
+
+    .text-content {
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 6px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      border-left: 3px solid #4285f4;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .text-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f3f4;
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      display: none;
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: #3c4043;
+    }
+
+    .empty-state p {
+      color: #5f6368;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .error {
+      background: #fce8e6;
+      color: #d93025;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 8px;
+      max-width: 800px;
+      max-height: 80vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #e1e5e9;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #202124;
+      margin: 0;
+      flex: 1;
+      margin-right: 16px;
+    }
+
+    .modal-close {
+      background: #f1f3f4;
+      border: none;
+      border-radius: 4px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #5f6368;
+      font-size: 18px;
+    }
+
+    .modal-close:hover {
+      background: #e8eaed;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #202124;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 6px;
+      border-left: 3px solid #4285f4;
+      margin-bottom: 16px;
+    }
+
+    .modal-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px 16px;
+      font-size: 13px;
+    }
+
+    .modal-meta-label {
+      font-weight: 500;
+      color: #5f6368;
+    }
+
+    .modal-meta-value {
+      color: #202124;
+    }
+
+    .modal-meta-link {
+      color: #1a73e8;
+      text-decoration: none;
+    }
+
+    .modal-meta-link:hover {
+      text-decoration: underline;
+    }
+
+    .modal-actions {
+      padding: 16px 20px;
+      border-top: 1px solid #e1e5e9;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .pagination {
+      margin-top: 32px;
+      padding: 24px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+    }
+
+    .pagination-info {
+      text-align: center;
+      margin-bottom: 16px;
+      color: #5f6368;
+      font-size: 14px;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pagination-btn {
+      padding: 8px 16px;
+      border: 1px solid #dadce0;
+      background: white;
+      color: #3c4043;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      background: #f8f9fa;
+      border-color: #c4c7c5;
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination-pages {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pagination-page {
+      min-width: 36px;
+      height: 36px;
+      border: 1px solid #dadce0;
+      background: white;
+      color: #3c4043;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .pagination-page:hover {
+      background: #f8f9fa;
+      border-color: #c4c7c5;
+    }
+
+    .pagination-page.active {
+      background: #1a73e8;
+      color: white;
+      border-color: #1a73e8;
+    }
+
+    .pagination-page.active:hover {
+      background: #1557b0;
+      border-color: #1557b0;
+    }
+
+    .pagination-ellipsis {
+      padding: 0 8px;
+      color: #5f6368;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+      }
+      
+      .header-actions {
+        justify-content: space-between;
+      }
+      
+      .search-input {
+        width: 200px;
+      }
+      
+      .filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+      }
+      
+      .text-header {
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      .text-actions {
+        align-self: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <div class="logo-icon">T</div>
+            <h1>Web Text Manager</h1>
+          </div>
+          <div class="header-actions">
+            <input type="text" id="searchInput" placeholder="Search texts..." class="search-input">
+            <button id="exportBtn" class="btn btn-secondary">📤 Export</button>
+            <button id="importBtn" class="btn btn-secondary">📥 Import</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <main class="main">
+      <div class="container">
+        <div id="error" class="error"></div>
+        
+        <div class="filters">
+          <div class="filter-group">
+            <label>Context:</label>
+            <select id="contextFilter" class="filter-select">
+              <option value="">All Contexts</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Sort by:</label>
+            <select id="sortFilter" class="filter-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="domain">By Domain</option>
+            </select>
+          </div>
+          <div class="stats">
+            <span id="totalCount">0 texts</span>
+          </div>
+        </div>
+        
+        <div id="loading" class="loading">
+          <div class="spinner"></div>
+          Loading your saved texts...
+        </div>
+        
+        <div class="content">
+          <div id="textsList" class="texts-list">
+            <!-- Dynamic content will be inserted here -->
+          </div>
+          
+          <div id="pagination" class="pagination" style="display: none;">
+            <div class="pagination-info">
+              <span id="paginationInfo">Showing 1-10 of 25 texts</span>
+            </div>
+            <div class="pagination-controls">
+              <button id="prevPage" class="pagination-btn" title="Previous page">‹ Previous</button>
+              <div class="pagination-pages" id="paginationPages">
+                <!-- Page numbers will be inserted here -->
+              </div>
+              <button id="nextPage" class="pagination-btn" title="Next page">Next ›</button>
+            </div>
+          </div>
+          
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">📝</div>
+            <h3>No saved texts yet</h3>
+            <p>Start saving interesting text snippets from web pages using the right-click context menu when you select text.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full Text Modal -->
+  <div id="textModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Full Text</h2>
+        <button class="modal-close" id="modalClose" title="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-text" id="modalText"></div>
+        <div class="modal-meta">
+          <span class="modal-meta-label">Source:</span>
+          <a class="modal-meta-link" id="modalUrl" href="#" target="_blank"></a>
+          <span class="modal-meta-label">Context:</span>
+          <span class="modal-meta-value" id="modalContext"></span>
+          <span class="modal-meta-label">Domain:</span>
+          <span class="modal-meta-value" id="modalDomain"></span>
+          <span class="modal-meta-label">Saved:</span>
+          <span class="modal-meta-value" id="modalDate"></span>
+          <span class="modal-meta-label">Length:</span>
+          <span class="modal-meta-value" id="modalLength"></span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modalGoToSource">🔗 Go to Source</button>
+        <button class="btn btn-secondary" id="modalClose2">Close</button>
+      </div>
+    </div>
+  </div>
+  
+  <input type="file" id="fileInput" accept=".json" style="display: none;">
+  
+  <script src="dashboard.js"></script>
+</body>
+</html>
